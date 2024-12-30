@@ -19,8 +19,24 @@ services:
   - type: web
     name: your-app-name
     env: node
-    buildCommand: npm install && npm run build
-    startCommand: npm start
+    plan: starter
+    repo: https://github.com/your-username/your-repo-name.git
+    branch: main
+    buildCommand: npm ci --production=false && npm run build && npm prune --production
+    startCommand: npx prisma migrate deploy && npm run start
+    envVars:
+      - key: NODE_VERSION
+        value: ~18.18.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: your-database-name
+          property: connectionString
+
+databases:
+  - name: your-database-name
+    plan: free
 ```
 
 ## Deployment Steps
@@ -55,9 +71,13 @@ services:
 
 1. Navigate to your service dashboard
 2. Go to the "Environment" tab
-3. Locate the `DATABASE_URL` variable
-4. To connect using DBeaver:
+3. Locate your database service (e.g., "your-database-pg")
+4. Under the "Connections" section, you'll find two URLs:
+   - Internal Database URL: Used by your application
+   - External Database URL: Use this one for DBeaver connection
+5. To connect using DBeaver:
    - Create a new connection in DBeaver
+   - Copy the External Database URL
    - Parse the `DATABASE_URL` to extract:
      - Host
      - Database name
